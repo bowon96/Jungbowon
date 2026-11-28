@@ -163,6 +163,21 @@ header, .intro { border-bottom: 1px solid var(--line); }
 .hero .ctrl .toggle, .hero .ctrl .mute { display: block; width: auto; padding: 8px 14px; border: 0; border-radius: 99px; background: var(--accent); color: #fff; font: 500 13px/1.4 JBM, monospace; cursor: pointer; white-space: nowrap; }
 .hero .ctrl .toggle:hover { transform: none; background: #1f47e0; }
 @media (max-width: 760px) { .hero .ctrl .toggle { display: none; } }
+/* v17 · 멈춤/재생 단추 */
+.hero .ctrl .play { display: block; min-width: 58px; padding: 8px 14px; border: 0; border-radius: 99px; background: var(--accent); color: #fff; font: 500 13px/1.4 JBM, monospace; cursor: pointer; white-space: nowrap; }
+.hero .ctrl .play:hover { background: #1f47e0; }
+.hero .cap { max-width: calc(100% - 330px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 760px) { .hero .cap { display: none; } }
+/* v18 · 멈춤/재생은 아이콘 단추로 영상 왼쪽 아래에 */
+.hero .play { position: absolute; left: 16px; bottom: 14px; display: grid; place-items: center; width: 38px; height: 38px; min-width: 0; padding: 0; border: 0; border-radius: 50%; background: var(--accent); cursor: pointer; }
+.hero .play:hover { background: #1f47e0; }
+.hero .play svg { width: 20px; height: 20px; fill: #fff; }
+.hero .play .i-play, .hero .play.paused .i-pause { display: none; }
+.hero .play.paused .i-play { display: block; }
+.hero .cap { left: 64px; bottom: 19px; max-width: calc(100% - 320px); }
+/* v19 · 작업 설명: 리디자인한 브랜드와 사용 툴 */
+.proj .hint { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: 14px; font: 400 15px/1.5 PTD, sans-serif; letter-spacing: -.01em; color: #cfcfca; }
+.proj .hint b { margin-right: 10px; font: 500 12px JBM, monospace; letter-spacing: .12em; color: var(--accent-soft); }
 </style>
 </head>
 <body>
@@ -175,6 +190,10 @@ header, .intro { border-bottom: 1px solid var(--line); }
     <video class="v-port" src="video/promo-4x5.mp4" autoplay muted loop playsinline></video>
     <div class="fallback" id="fb">영상을 불러오지 못했습니다. 새로고침해 주세요.</div>
     <div class="cap">28s · Music — “Instrumental Minimal” by The_Mountain (Pixabay)</div>
+    <button class="play" id="play" type="button" aria-label="영상 멈춤">
+      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a.8.8 0 0 0 1.2.7l10-6.5a.8.8 0 0 0 0-1.4l-10-6.5A.8.8 0 0 0 8 5.5z"/></svg>
+    </button>
     <div class="ctrl">
       <button class="toggle" id="toggle" type="button" aria-pressed="false"><span>모바일 버전</span></button>
       <button class="mute" id="mute">소리 켜기</button>
@@ -195,7 +214,7 @@ header, .intro { border-bottom: 1px solid var(--line); }
     <div class="proj reveal">
       <p class="meta">WORK 01 · 4 PAGES</p>
       <h3>메가커피 웹사이트</h3>
-      <p class="hint">카드에 마우스를 올리면 페이지 아래까지 내려갑니다.</p>
+      <p class="hint"><span><b>Redesign</b>메가MGC커피 웹사이트</span><span><b>Tool</b>Figma</span></p>
       <div class="pages">
         <figure class="page"><img src="img/s-mega-main.jpg" alt=""><figcaption>메인</figcaption></figure>
         <figure class="page"><img src="img/s-mega-menu.jpg" alt=""><figcaption>메뉴</figcaption></figure>
@@ -207,7 +226,7 @@ header, .intro { border-bottom: 1px solid var(--line); }
     <div class="proj reveal">
       <p class="meta">WORK 02 · 4 PAGES</p>
       <h3>무센트 쇼핑몰</h3>
-      <p class="hint">카드에 마우스를 올리면 페이지 아래까지 내려갑니다.</p>
+      <p class="hint"><span><b>Redesign</b>무센트(MÜCENT) 쇼핑몰</span><span><b>Tool</b>Figma</span></p>
       <div class="pages">
         <figure class="page"><img src="img/s-mucent-home.jpg" alt=""><figcaption>홈</figcaption></figure>
         <figure class="page"><img src="img/s-mucent-lookbook.jpg" alt=""><figcaption>룩북</figcaption></figure>
@@ -252,7 +271,7 @@ vids.forEach(v => v.addEventListener('error', () => { if (++failed >= vids.lengt
 const mb = document.getElementById('mute');
 mb.onclick = () => {
   const v = vids.find(v => getComputedStyle(v).display !== 'none'); if (!v) return;
-  v.muted = !v.muted; mb.textContent = v.muted ? '소리 켜기' : '소리 끄기'; if (!v.muted) v.play().catch(() => {});
+  v.muted = !v.muted; mb.textContent = v.muted ? '소리 켜기' : '소리 끄기'; if (!v.muted && !userPaused) v.play().catch(() => {});
 };
 // 실패 섹션: 스크롤이 중간쯤 지나면 모션이 한 번에 부드럽게 재생된다 (BEFORE는 어두워지며 작아지고, AFTER는 또렷하게 커짐)
 const fail = document.getElementById('detail');
@@ -274,8 +293,18 @@ tg.onclick = () => {
   tg.setAttribute('aria-pressed', on);
   tg.querySelector('span').innerHTML = on ? '데스크탑 버전' : '모바일 버전';
   const to = vids.find(v => getComputedStyle(v).display !== 'none');
-  if (from && to && from !== to) { to.muted = from.muted; to.currentTime = from.currentTime; from.muted = true; from.pause(); to.play().catch(() => {}); }
+  if (from && to && from !== to) { to.muted = from.muted; to.currentTime = from.currentTime; from.muted = true; from.pause(); if (userPaused) to.pause(); else to.play().catch(() => {}); }
 };
+// 멈춤 · 재생: 지금 보이는 영상에 적용한다
+let userPaused = false;
+const pb = document.getElementById('play');
+const shown = () => vids.find(v => getComputedStyle(v).display !== 'none');
+const label = () => { const v = shown(); if (!v) return; pb.classList.toggle('paused', v.paused); pb.setAttribute('aria-label', v.paused ? '영상 재생' : '영상 멈춤'); };
+pb.onclick = () => { const v = shown(); if (!v) return; if (v.paused) { userPaused = false; v.play().catch(() => {}); } else { userPaused = true; v.pause(); } label(); };
+vids.forEach(v => ['play', 'pause'].forEach(e => v.addEventListener(e, label)));
+vids.forEach(v => v.addEventListener('play', () => { if (userPaused || v !== shown()) v.pause(); }));
+addEventListener('resize', () => { if (!userPaused) shown()?.play().catch(() => {}); label(); });
+label();
 // 스크롤하면 나타남
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
